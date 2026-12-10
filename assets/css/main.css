@@ -567,6 +567,34 @@ dl.center dd {
 	transition: opacity 0.5s;
 }
 
+#meg {
+	position: absolute;
+	top: -40px;
+	left: 0;
+
+	background: url('../media/sprites.png') -360px -250px;
+	width: 32px;
+	height: 40px;
+	opacity: 0;
+	transition: opacity 0.5s;
+}
+
+/* Fireworks on the wedding step, see Story.startFireworks */
+.firework {
+	position: absolute;
+	width: 32px;
+	height: 32px;
+	background: url('../media/sprites.png') -560px -250px;
+	transform: scale(2);
+	image-rendering: pixelated;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.firework.pop {
+	animation: firework 1.4s steps(1, end) forwards;
+}
+
 #kchats {
 	position: absolute;
 	bottom: 0px;
@@ -754,6 +782,16 @@ input, textarea {
 	0%   { top: -5px; }
 	50%  { top: 10px; }
 	100% { top: -5px; }
+}
+
+@keyframes firework {
+	0%   { opacity: 1; background-position: -560px -250px; }
+	15%  { background-position: -592px -250px; }
+	30%  { background-position: -624px -250px; }
+	45%  { background-position: -656px -250px; }
+	65%  { background-position: -688px -250px; }
+	85%  { opacity: 1; background-position: -720px -250px; }
+	100% { opacity: 0; background-position: -720px -250px; }
 }
 
 @keyframes love {
