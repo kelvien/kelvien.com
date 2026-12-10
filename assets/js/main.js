@@ -217,6 +217,9 @@ var Story = function(context, anim) {
 
     this.endingDirection = false;
 
+    this.fireworks = [];
+    this.fireworkTimers = [];
+
     this.oceanThreshold = 1 * 32;
     this.adjustedI = 32 - this.position['adjustMostLeft'];
 }
@@ -225,6 +228,7 @@ Story.prototype.destroy = function() {
     window.clearTimeout(this.loopEnding);
     window.clearInterval(this.laprasInterval);
     window.clearInterval(this.endingInterval);
+    this.stopFireworks();
     for (var key in this.a) {
           if (this.a.hasOwnProperty(key)) {
               $(this.a[key]).remove();
@@ -375,6 +379,7 @@ Story.prototype.getPointers = function() {
     this.position['endingH'] = $(".event:last").outerHeight(true);
 
     this.position['projectKelvien'] = $(".event[data-event='projectKelvien']:first").offset().top;
+    this.position['married'] = $(".event[data-event='married']:first").offset().top;
 }
 
 Story.prototype.insertCharacter = function(character, i, j, boundary, movingNPC) {
@@ -442,6 +447,46 @@ Story.prototype.setupAnimateDOM = function() {
     });
     container.append(latios);
     this.a['latios'] = latios;
+
+    var alias = this;
+    var fireworks = [
+        { left: 0.12, top: -48, hue: 0, delay: 0 },
+        { left: 0.78, top: 0, hue: 150, delay: 400 },
+        { left: 0.25, top: 96, hue: 270, delay: 800 },
+        { left: 0.72, top: 144, hue: 60, delay: 1200 }
+    ];
+    fireworks.forEach(function(fw, i) {
+        var el = $('<div>');
+        el.attr('class', 'firework');
+        el.css({
+            "top": alias.position['married'] + fw.top,
+            "left": alias.position['windowW'] * fw.left,
+            "filter": 'hue-rotate(' + fw.hue + 'deg)'
+        });
+        container.append(el);
+        alias.a['firework' + i] = el;
+        alias.fireworks.push({ el: el, delay: fw.delay });
+    });
+}
+
+Story.prototype.startFireworks = function() {
+    var alias = this;
+    this.stopFireworks();
+    this.fireworks.forEach(function(fw) {
+        alias.fireworkTimers.push(setTimeout(function() {
+            fw.el.removeClass('pop');
+            fw.el[0].offsetWidth; // force reflow so the CSS animation restarts
+            fw.el.addClass('pop');
+        }, fw.delay));
+    });
+}
+
+Story.prototype.stopFireworks = function() {
+    this.fireworkTimers.forEach(clearTimeout);
+    this.fireworkTimers = [];
+    this.fireworks.forEach(function(fw) {
+        fw.el.removeClass('pop');
+    });
 }
 
 Story.prototype.stopAnimateLapras = function() {
@@ -1031,9 +1076,24 @@ $(window).on('load', function(){
                 top = top;
             }
         }
+        // When Meg is walking with us, Pikachu follows behind her instead
+        if (kelvien.withMeg) {
+            top += (companion.direction == 'up') ? 40 : -40;
+        }
         companion.element.css({
             "top": top,
             "background-position": bg
+        });
+    }
+
+    function changeMegBg(character, moving) {
+        var x = (character.direction == 'up') ? 3 : 0;
+        if (moving) {
+            x += (character.evenOdd) ? 1 : 2;
+        }
+        character.element.find('#meg').css({
+            "top": (character.direction == 'up') ? 40 : -40,
+            "background-position": (-360 - (x * 32)) + 'px -250px'
         });
     }
 
@@ -1054,6 +1114,7 @@ $(window).on('load', function(){
                 if (character.companion) {
                     changeCompanionBg(character.companion, true);
                 }
+                changeMegBg(character, true);
             }
         } else {
             bg += stateBg(character, false);
@@ -1065,6 +1126,7 @@ $(window).on('load', function(){
             if (character.companion) {
                 changeCompanionBg(character.companion, false);
             }
+            changeMegBg(character, false);
         }
     }
 
@@ -1160,6 +1222,22 @@ $(window).on('load', function(){
                 "opacity": 0
             });
         }
+    }
+
+    function showMeg(character) {
+        character.withMeg = true;
+        character.element.find('#meg').css({
+            "opacity": 1
+        });
+        changeBg(character);
+    }
+
+    function removeMeg(character) {
+        character.withMeg = false;
+        character.element.find('#meg').css({
+            "opacity": 0
+        });
+        changeBg(character);
     }
 
     function showDialog(character, type) {
@@ -1337,6 +1415,11 @@ $(window).on('load', function(){
                         kelvien.state = 'normal';
                         showCompanion(kelvien);
                         break;
+                    case 'married':
+                        kelvien.state = 'normal';
+                        showMeg(kelvien);
+                        story.startFireworks();
+                        break;
                     case 'contact':
                         var transition = ++contactTransition;
                         if (isReturnsSubdomain()) {
@@ -1345,6 +1428,7 @@ $(window).on('load', function(){
                             chooseMenu('contact');
                         }
                         removeCompanion(kelvien);
+                        removeMeg(kelvien);
                         kelvien.state = 'done';
                         changeBg(kelvien, false);
                         $(e).css('opacity', 1);
@@ -1418,6 +1502,12 @@ $(window).on('load', function(){
                 switch($(e).data('event')) {
                     case 'projectKelvien':
                         story.stopAnimateEnding();
+                        break;
+                    case 'married':
+                        story.stopFireworks();
+                        if (controller.info('scrollDirection') == 'REVERSE') {
+                            removeMeg(kelvien);
+                        }
                         break;
                     case 'contact':
                         if (controller.info('scrollDirection') == 'REVERSE') {
