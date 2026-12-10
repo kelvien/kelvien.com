@@ -1512,6 +1512,11 @@ $(window).on('load', function(){
                     case 'contact':
                         if (controller.info('scrollDirection') == 'REVERSE') {
                             contactTransition++;
+                            // Coming back from contact: Meg and Pikachu rejoin
+                            kelvien.state = 'normal';
+                            showCompanion(kelvien);
+                            kelvien.companion.direction = kelvien.direction;
+                            showMeg(kelvien);
                             $("#transition-window").css({
                                 "opacity": 0,
                                 "visibility": "hidden"
