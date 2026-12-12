@@ -1281,29 +1281,28 @@ $(window).on('load', function(){
             reverse: true,
         })
         .setPin('#kelvien')
-        .on('start enter', function() {
+        .on('enter', function() {
             addScroll();
-            if (controller.info('scrollDirection') == 'FORWARD') {
-                cC.css({
-                    "opacity": 1
-                });
-                $('#scroll-helper').css({
-                    "opacity": 0
-                });
-                $('#about').css({
-                    "opacity": 0
-                });
-            }
+            cC.css({
+                "opacity": 1
+            });
+            $('#scroll-helper').css({
+                "opacity": 0
+            });
+            $('#about').css({
+                "opacity": 0
+            });
             chooseMenu('about');
         })
-        .on('leave', function() {
+        .on('leave', function(event) {
             removeScroll();
-            if (controller.info('scrollDirection') == 'REVERSE') {
+            if (event.state === 'BEFORE') {
                 kelvien.direction = 'down';
                 changeBg(kelvien, true);
                 cC.css({
                     "opacity": 0
                 });
+                chooseMenu('about');
             }
             $('#scroll-helper').css({
                 "opacity": 1
