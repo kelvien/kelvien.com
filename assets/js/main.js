@@ -1503,7 +1503,6 @@ $(window).on('load', function(){
                         story.stopAnimateEnding();
                         break;
                     case 'married':
-                        story.stopFireworks();
                         if (controller.info('scrollDirection') == 'REVERSE') {
                             removeMeg(kelvien);
                         }
